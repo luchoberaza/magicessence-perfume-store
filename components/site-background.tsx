@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic"
 import { useEffect, useState } from "react"
+import { useModoLiviano } from "./rendimiento"
 
 const GhostFibers = dynamic(
   () => import("./backgrounds/ghost-fibers").then((mod) => mod.GhostFibers),
@@ -48,6 +49,8 @@ function detectQuality(): Exclude<Quality, "loading"> {
 
 export function SiteBackground() {
   const [quality, setQuality] = useState<Quality>("loading")
+  // Si la placa no da abasto (modo liviano, P-004) queda el degradado fijo, que replica los tonos.
+  const liviano = useModoLiviano()
 
   useEffect(() => {
     setQuality(detectQuality())
@@ -61,7 +64,7 @@ export function SiteBackground() {
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(265_55%_65%/0.10),transparent_55%)]" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,hsl(270_50%_55%/0.07),transparent_55%)]" />
 
-      {quality !== "loading" && quality !== "off" && (
+      {quality !== "loading" && quality !== "off" && !liviano && (
         <div className="absolute inset-0">
           <GhostFibers
             backdropColor={BACKDROP}
@@ -79,7 +82,9 @@ export function SiteBackground() {
             blueBoost={1.05}
             vignette={0.85}
             grain={0.035}
-            dpr={quality === "mobile" ? 1 : 1.25}
+            // Resolucion de dibujo menor a la de pantalla: las fibras son difusas y no se nota, y
+            // en graficas integradas era el efecto que mas cuadros costaba (P-004, pantalla completa).
+            dpr={0.75}
             fps={quality === "mobile" ? 30 : 60}
           />
         </div>
