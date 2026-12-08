@@ -221,8 +221,10 @@ html {
   animation: shiny-sweep 6s linear infinite;
 }
 
-/* Microluces: el resplandor de cada LED respira a su ritmo; el punto central queda siempre. */
-.navidad-led {
+/* Microluces: tres capas de resplandor que suben y bajan de opacidad a ritmos distintos.
+   Opacidad sobre una capa propia: la anima la GPU, sin recalcular estilos ni repintar (P-004). */
+.navidad-titileo {
+  will-change: opacity;
   animation: navidad-titilar var(--dur, 3s) ease-in-out var(--delay, 0s) infinite;
 }
 @keyframes navidad-titilar {
@@ -231,17 +233,63 @@ html {
     opacity: 1;
   }
   45% {
-    opacity: 0.35;
+    opacity: 0.12;
   }
-  60% {
-    opacity: 0.9;
+  62% {
+    opacity: 0.85;
+  }
+}
+
+/* Boton de regalo: un cometa dorado recorre el borde. Reemplaza al canvas de Star Border, que
+   dibujaba en cada cuadro (~6% del hilo principal); esto es un solo pseudo-elemento. */
+@property --cometa-angulo {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.navidad-borde-cometa {
+  position: relative;
+  isolation: isolate;
+}
+.navidad-borde-cometa::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--cometa-angulo),
+    rgba(242, 196, 109, 0.22) 0deg,
+    rgba(242, 196, 109, 0.22) 250deg,
+    rgba(255, 227, 163, 0.65) 320deg,
+    #fff6dc 352deg,
+    rgba(242, 196, 109, 0.22) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: navidad-cometa 4.5s linear infinite;
+  pointer-events: none;
+}
+.navidad-borde-cometa:hover::before {
+  animation-duration: 2.2s;
+}
+@keyframes navidad-cometa {
+  to {
+    --cometa-angulo: 360deg;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .navidad-cinta::after,
   .navidad-texto-oro,
-  .navidad-led {
+  .navidad-titileo,
+  .navidad-borde-cometa::before {
     animation: none;
   }
 }

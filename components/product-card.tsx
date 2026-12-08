@@ -10,14 +10,16 @@ export function ProductCard({ product }: { product: ProductWithDetails }) {
   const hasOrder = product.has_order || (product.sale_by_order && product.encargue_price_int != null)
   const orderPrice = product.order_min_price ?? product.encargue_price_int ?? null
 
+  // Sin overflow-hidden en la tarjeta: el moño de Navidad sobresale de la esquina siendo hijo de
+  // la tarjeta, asi se pinta en su misma capa. Como hermano necesitaba una capa de GPU propia por
+  // tarjeta y en /productos costaba ~13% del hilo principal (P-004). La foto se recorta sola.
   return (
-    <div className="group/tarjeta relative">
     <Link
       href={`/producto/${product.slug}`}
-      className="group relative flex flex-col overflow-hidden rounded-2xl border border-border/50 bg-card/30 backdrop-blur-md transition-all duration-500 hover:border-primary/30 hover:bg-card/50 hover:shadow-[0_0_40px_hsl(265_55%_65%/0.08)]"
+      className="group relative flex flex-col rounded-2xl border border-border/50 bg-card/30 backdrop-blur-md transition-all duration-500 hover:border-primary/30 hover:bg-card/50 hover:shadow-[0_0_40px_hsl(265_55%_65%/0.08)]"
     >
       {/* Image */}
-      <div className="relative aspect-square overflow-hidden bg-muted">
+      <div className="relative aspect-square overflow-hidden rounded-t-[15px] bg-muted">
         {mainImage ? (
           <img
             src={mainImage}
@@ -85,9 +87,9 @@ export function ProductCard({ product }: { product: ProductWithDetails }) {
           )}
         </div>
       </div>
+
+      {/* Navidad: moño de regalo atado a la esquina de la tarjeta */}
+      <LazoDeRegalo className="-right-3 -top-4 w-14 rotate-[14deg] group-hover:-translate-y-1 group-hover:rotate-[6deg] sm:w-16" />
     </Link>
-    {/* Navidad: moño de regalo atado a la esquina de la tarjeta */}
-    <LazoDeRegalo className="-right-3 -top-4 w-14 rotate-[14deg] group-hover/tarjeta:-translate-y-1 group-hover/tarjeta:rotate-[6deg] sm:w-16" />
-    </div>
   )
 }

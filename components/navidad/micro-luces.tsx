@@ -1,16 +1,26 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 import { cn } from "@/lib/utils"
 
 /**
  * Microluces de alambre: dos tiras finas de LED calidos que cuelgan cruzadas, como las luces de
- * hada de una vidriera. Cada LED es un punto con resplandor que titila a su ritmo.
- * Se mide el ancho real para que la separacion entre luces sea siempre la misma.
+ * hada de una vidriera. Se mide el ancho real para que la separacion entre luces sea pareja.
+ *
+ * Rendimiento (P-004): animar cada LED por separado (230 elementos SVG con su animacion CSS)
+ * ocupaba ~27% del hilo principal, porque el navegador recalcula y repinta el SVG en cada
+ * cuadro. Ahora el dibujo es fijo y el titileo sale de 3 capas encimadas, cada una con el
+ * resplandor fuerte de un tercio de los LEDs, que cambian de opacidad a ritmos distintos.
+ * Una animacion de opacidad sobre su propia capa la resuelve la GPU sin tocar el hilo principal.
  */
 
 const ALTO = 40
 const SEPARACION_LED = 25
+const CAPAS = [
+  { dur: "2.7s", delay: "-0.4s" },
+  { dur: "3.9s", delay: "-1.7s" },
+  { dur: "5.3s", delay: "-3.1s" },
+]
 
 interface Tira {
   tramo: number
@@ -19,7 +29,14 @@ interface Tira {
   desfase: number
 }
 
-/** Pseudoaleatorio fijo por indice: el titilar no se ve sincronizado y no cambia entre renders. */
+interface Led {
+  x: number
+  y: number
+  oro: boolean
+  capa: number
+}
+
+/** Pseudoaleatorio fijo por indice: no cambia entre renders. */
 function azar(i: number) {
   const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453
   return x - Math.floor(x)
@@ -42,9 +59,27 @@ function trazar(tira: Tira, ancho: number) {
   return { d, y }
 }
 
+function Degradados({ id }: { id: string }) {
+  return (
+    <defs>
+      <radialGradient id={`${id}-calido`} cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stopColor="#FFF6DC" stopOpacity="0.95" />
+        <stop offset="0.25" stopColor="#FFD98A" stopOpacity="0.45" />
+        <stop offset="1" stopColor="#FFB84D" stopOpacity="0" />
+      </radialGradient>
+      <radialGradient id={`${id}-oro`} cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stopColor="#FFE9B0" stopOpacity="0.95" />
+        <stop offset="0.3" stopColor="#E9B857" stopOpacity="0.45" />
+        <stop offset="1" stopColor="#C8963E" stopOpacity="0" />
+      </radialGradient>
+    </defs>
+  )
+}
+
 export function MicroLuces({ className }: { className?: string }) {
   const ref = useRef<HTMLDivElement>(null)
   const [ancho, setAncho] = useState(0)
+  const id = useId().replace(/:/g, "")
 
   useEffect(() => {
     const el = ref.current
@@ -60,6 +95,22 @@ export function MicroLuces({ className }: { className?: string }) {
     { tramo: angosto ? 160 : 245, caida: 10, arriba: 5, desfase: 0.5 },
   ]
 
+  const cables: string[] = []
+  const leds: Led[] = []
+  if (ancho > 0) {
+    tiras.forEach((tira, n) => {
+      const { d, y } = trazar(tira, ancho)
+      cables.push(d)
+      let i = 0
+      for (let x = 8 + n * (SEPARACION_LED / 2); x < ancho; x += SEPARACION_LED, i++) {
+        const semilla = n * 1000 + i
+        leds.push({ x, y: y(x), oro: azar(semilla + 7) < 0.18, capa: Math.floor(azar(semilla) * CAPAS.length) })
+      }
+    })
+  }
+
+  const vista = `0 0 ${ancho} ${ALTO}`
+
   return (
     <div
       ref={ref}
@@ -68,54 +119,39 @@ export function MicroLuces({ className }: { className?: string }) {
       style={{ height: ALTO }}
     >
       {ancho > 0 && (
-        <svg width={ancho} height={ALTO} viewBox={`0 0 ${ancho} ${ALTO}`} className="block">
-          <defs>
-            <radialGradient id="led-calido" cx="0.5" cy="0.5" r="0.5">
-              <stop offset="0" stopColor="#FFF6DC" stopOpacity="0.95" />
-              <stop offset="0.25" stopColor="#FFD98A" stopOpacity="0.45" />
-              <stop offset="1" stopColor="#FFB84D" stopOpacity="0" />
-            </radialGradient>
-            <radialGradient id="led-oro" cx="0.5" cy="0.5" r="0.5">
-              <stop offset="0" stopColor="#FFE9B0" stopOpacity="0.95" />
-              <stop offset="0.3" stopColor="#E9B857" stopOpacity="0.45" />
-              <stop offset="1" stopColor="#C8963E" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-
-          {tiras.map((tira, n) => {
-            const { d, y } = trazar(tira, ancho)
-            const leds: number[] = []
-            for (let x = 8 + n * (SEPARACION_LED / 2); x < ancho; x += SEPARACION_LED) leds.push(x)
-            return (
-              <g key={n}>
-                {/* Alambre de cobre, casi invisible */}
-                <path d={d} fill="none" stroke="rgba(214,170,110,0.32)" strokeWidth="0.8" />
-                {leds.map((x, i) => {
-                  const semilla = n * 1000 + i
-                  const oro = azar(semilla + 7) < 0.18
-                  const estilo = {
-                    "--dur": `${(2.2 + azar(semilla) * 3.4).toFixed(2)}s`,
-                    "--delay": `${(-azar(semilla + 99) * 5).toFixed(2)}s`,
-                  } as React.CSSProperties
-                  const cy = y(x)
-                  return (
-                    <g key={i}>
-                      <circle
-                        className="navidad-led"
-                        style={estilo}
-                        cx={x}
-                        cy={cy}
-                        r={8}
-                        fill={`url(#${oro ? "led-oro" : "led-calido"})`}
-                      />
-                      <circle cx={x} cy={cy} r={1.25} fill={oro ? "#FFE9B0" : "#FFF8E6"} />
-                    </g>
-                  )
-                })}
+        <>
+          {/* Base fija: alambre, resplandor suave y el punto de cada LED */}
+          <svg width={ancho} height={ALTO} viewBox={vista} className="absolute inset-0 block">
+            <Degradados id={`${id}-base`} />
+            {cables.map((d, n) => (
+              <path key={n} d={d} fill="none" stroke="rgba(214,170,110,0.32)" strokeWidth="0.8" />
+            ))}
+            {leds.map((l, i) => (
+              <g key={i}>
+                <circle cx={l.x} cy={l.y} r={6} opacity={0.35} fill={`url(#${id}-base-${l.oro ? "oro" : "calido"})`} />
+                <circle cx={l.x} cy={l.y} r={1.25} fill={l.oro ? "#FFE9B0" : "#FFF8E6"} />
               </g>
-            )
-          })}
-        </svg>
+            ))}
+          </svg>
+
+          {/* Titileo: cada capa enciende el resplandor de un tercio de los LEDs */}
+          {CAPAS.map((capa, k) => (
+            <div
+              key={k}
+              className="navidad-titileo absolute inset-0"
+              style={{ "--dur": capa.dur, "--delay": capa.delay } as React.CSSProperties}
+            >
+              <svg width={ancho} height={ALTO} viewBox={vista} className="block">
+                <Degradados id={`${id}-c${k}`} />
+                {leds
+                  .filter((l) => l.capa === k)
+                  .map((l, i) => (
+                    <circle key={i} cx={l.x} cy={l.y} r={8} fill={`url(#${id}-c${k}-${l.oro ? "oro" : "calido"})`} />
+                  ))}
+              </svg>
+            </div>
+          ))}
+        </>
       )}
     </div>
   )

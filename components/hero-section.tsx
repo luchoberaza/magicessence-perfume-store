@@ -10,7 +10,6 @@ import { ShinyText } from "./effects"
 import { useNavidad } from "./navidad/temporada"
 import { GloboDeNieve } from "./navidad/globo-de-nieve"
 import { LuzDorada } from "./navidad/luz-dorada"
-import StarBorder from "./reactbits/StarBorder"
 
 const ease = [0.25, 0.4, 0.25, 1] as const
 
@@ -148,28 +147,15 @@ export function HeroSection() {
             </motion.div>
             <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>
               {navidad ? (
-                // Borde con una estrella dorada que lo recorre (React Bits · Star Border)
-                <StarBorder
-                  as={Link}
+                // Un cometa dorado recorre el borde (CSS: .navidad-borde-cometa)
+                <Link
                   href="/combos"
-                  color="#FFE3A3"
-                  trailColor="#F2C46D"
-                  radius={10}
-                  thickness={1}
-                  duration={5}
-                  stars={2}
-                  glow={1}
-                  sparkle
-                  hover="brighten"
-                  backgroundColor="rgba(12, 10, 24, 0.55)"
-                  textColor="#FFFFFF"
-                  borderColor="rgba(242, 196, 109, 0.28)"
-                  className="h-[52px] px-8 text-base font-semibold backdrop-blur-sm"
+                  className="navidad-borde-cometa inline-flex h-[52px] items-center justify-center gap-2 rounded-[10px] bg-[rgba(12,10,24,0.55)] px-8 text-base font-semibold text-white backdrop-blur-sm transition-shadow duration-300 hover:shadow-[0_0_28px_rgba(242,196,109,0.25)]"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/navidad/regalo.png" alt="" aria-hidden="true" width={60} height={64} className="h-5 w-auto" />
                   Armar un regalo
-                </StarBorder>
+                </Link>
               ) : (
                 <Button
                   size="lg"
