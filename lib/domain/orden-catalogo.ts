@@ -31,7 +31,7 @@ const collator = new Intl.Collator("es", { sensitivity: "base", numeric: true })
 export function normalizarTexto(texto: string | null | undefined): string {
   return (texto ?? "")
     .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/\s+/g, " ")
     .trim()
