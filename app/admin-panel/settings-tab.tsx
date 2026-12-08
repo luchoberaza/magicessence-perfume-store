@@ -1,17 +1,18 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { ExternalLink, Gift, Lightbulb, Snowflake, Sparkles, TreePine } from "lucide-react"
+import { ExternalLink, Gift, Lightbulb, MousePointerClick, Snowflake, Sparkles, Sun } from "lucide-react"
 import { toast } from "sonner"
 import { Switch } from "@/components/ui/switch"
 import { cn } from "@/lib/utils"
 
 const QUE_INCLUYE = [
-  { icon: Snowflake, texto: "Nieve cayendo en toda la web" },
-  { icon: Lightbulb, texto: "Luces de colores colgando del menú" },
-  { icon: TreePine, texto: "Bolas y estrellas colgantes en el inicio y en cada página" },
-  { icon: Gift, texto: "Gorrito de Papá Noel en cada perfume y en el logo" },
-  { icon: Sparkles, texto: "Cuenta regresiva a Navidad y al Año Nuevo, y textos de regalo" },
+  { icon: Sparkles, texto: "Bola de nieve de cristal con el logo en el inicio (se sacude al tocarla)" },
+  { icon: Sun, texto: "Luz dorada sobre el inicio y el encabezado de cada página" },
+  { icon: Lightbulb, texto: "Microluces cálidas colgando del menú y del pie" },
+  { icon: Snowflake, texto: "Nieve fina cayendo en toda la web" },
+  { icon: Gift, texto: "Moño de regalo en cada perfume y botón «Armar un regalo»" },
+  { icon: MousePointerClick, texto: "Chispas doradas al tocar, y cuenta regresiva a Navidad y Año Nuevo" },
 ]
 
 /** Ajustes de la tienda: por ahora, el interruptor del diseño navideño. */

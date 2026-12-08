@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils"
 import { toast } from "sonner"
 import type { ProductWithDetails, Variant } from "@/lib/types"
 import { useNavidad } from "@/components/navidad/temporada"
-import { Gorro } from "@/components/navidad/gorro"
+import { LazoDeRegalo } from "@/components/navidad/lazo-de-regalo"
 
 export function ProductDetail({ product }: { product: ProductWithDetails }) {
   const { addItem } = useCart()
@@ -163,7 +163,7 @@ export function ProductDetail({ product }: { product: ProductWithDetails }) {
       {/* Images */}
       <div className="space-y-3">
         <div className="relative">
-          {navidad && <Gorro className="absolute -right-4 -top-7 z-10 w-20 rotate-[20deg] sm:w-24" />}
+          <LazoDeRegalo className="-right-4 -top-6 w-20 rotate-[14deg] sm:w-24" />
           <div className="relative aspect-square overflow-hidden rounded-2xl border border-border/50 bg-card/30 backdrop-blur-sm">
             {product.images.length > 0 ? (
               <img

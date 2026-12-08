@@ -4,7 +4,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { Instagram, MessageCircle, MapPin, Snowflake } from "lucide-react"
 import { useNavidad } from "./navidad/temporada"
-import { Gorro } from "./navidad/gorro"
+import { MicroLuces } from "./navidad/micro-luces"
 
 const NAV = [
   { href: "/", label: "Inicio" },
@@ -20,10 +20,8 @@ export function StoreFooter() {
 
   return (
     <footer className="relative border-t border-border/30 bg-card/40 backdrop-blur-md">
-      {/* Navidad: nieve acumulada sobre el borde del footer */}
-      {navidad && (
-        <div aria-hidden="true" className="navidad-nieve-acumulada pointer-events-none absolute inset-x-0 -top-[22px] h-[24px]" />
-      )}
+      {/* Navidad: microluces colgando del borde superior del footer */}
+      {navidad && <MicroLuces className="top-0" />}
       <div className="mx-auto max-w-7xl px-4 py-12 lg:px-8">
         <div className="flex flex-col items-center gap-8 text-center md:flex-row md:items-start md:justify-between md:text-left">
           {/* Marca */}
@@ -36,7 +34,6 @@ export function StoreFooter() {
                 height={64}
                 className="h-16 w-16 rounded-full ring-1 ring-white/10"
               />
-              {navidad && <Gorro className="absolute -left-[16px] -top-[22px] w-[44px] -rotate-[22deg] -scale-x-100" />}
             </div>
             <div>
               <p className="text-base font-semibold uppercase tracking-[0.18em] text-foreground">

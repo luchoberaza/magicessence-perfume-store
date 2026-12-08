@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/sonner"
 import { TemporadaProvider } from "@/components/navidad/temporada"
 import { CintaNavidad } from "@/components/navidad/cinta-navidad"
 import { Nieve } from "@/components/navidad/nieve"
+import { Chispas } from "@/components/navidad/chispas"
 import { getAjustesSitio } from "@/lib/settings"
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
@@ -22,6 +23,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
           <>
             <Nieve capa="fondo" />
             <Nieve capa="frente" />
+            <Chispas />
             <CintaNavidad />
           </>
         )}

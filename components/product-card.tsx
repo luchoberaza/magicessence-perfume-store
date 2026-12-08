@@ -2,7 +2,7 @@ import Link from "next/link"
 import { formatUYU } from "@/lib/currency"
 import { Badge } from "@/components/ui/badge"
 import type { ProductWithDetails } from "@/lib/types"
-import { GorroDeTarjeta } from "./navidad/gorro-de-tarjeta"
+import { LazoDeRegalo } from "./navidad/lazo-de-regalo"
 
 export function ProductCard({ product }: { product: ProductWithDetails }) {
   const mainImage = product.images?.[0]?.url
@@ -11,7 +11,7 @@ export function ProductCard({ product }: { product: ProductWithDetails }) {
   const orderPrice = product.order_min_price ?? product.encargue_price_int ?? null
 
   return (
-    <div className="group/gorro relative">
+    <div className="group/tarjeta relative">
     <Link
       href={`/producto/${product.slug}`}
       className="group relative flex flex-col overflow-hidden rounded-2xl border border-border/50 bg-card/30 backdrop-blur-md transition-all duration-500 hover:border-primary/30 hover:bg-card/50 hover:shadow-[0_0_40px_hsl(265_55%_65%/0.08)]"
@@ -86,8 +86,8 @@ export function ProductCard({ product }: { product: ProductWithDetails }) {
         </div>
       </div>
     </Link>
-    {/* Navidad: gorrito de Papa Noel colgado de la esquina de la tarjeta */}
-    <GorroDeTarjeta />
+    {/* Navidad: moño de regalo atado a la esquina de la tarjeta */}
+    <LazoDeRegalo className="-right-3 -top-4 w-14 rotate-[14deg] group-hover/tarjeta:-translate-y-1 group-hover/tarjeta:rotate-[6deg] sm:w-16" />
     </div>
   )
 }

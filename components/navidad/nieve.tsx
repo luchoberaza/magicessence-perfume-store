@@ -4,15 +4,14 @@ import { useEffect, useRef } from "react"
 import { cn } from "@/lib/utils"
 
 /**
- * Nieve que cae sobre toda la tienda, en canvas 2D.
+ * Nieve fina que cae sobre toda la tienda, en canvas 2D.
  *
- * - capa "fondo": muchos copos chicos y algunos cristales que giran, detras del contenido
- *   (se ven a traves del vidrio esmerilado de las tarjetas).
- * - capa "frente": pocos copos cercanos, un poco mas grandes y rapidos, por delante del contenido.
+ * - capa "fondo": muchos copos chicos con profundidad, detras del contenido (se ven a traves
+ *   del vidrio esmerilado de las tarjetas).
+ * - capa "frente": pocos copos cercanos, un poco mas grandes y rapidos, por delante.
  *
- * Los copos se pintan desde sprites precalculados, con el viento cambiando despacio.
- * En movil hay menos copos y se anima a 30 fps. Si el visitante pidio reducir movimiento,
- * no se monta.
+ * Copos redondos y suaves (nada dibujado), con el viento cambiando despacio. En movil hay menos
+ * copos y se anima a 30 fps. Si el visitante pidio reducir movimiento, no se monta.
  */
 
 interface Copo {
@@ -26,9 +25,6 @@ interface Copo {
   fase: number
   frecuencia: number
   alfa: number
-  cristal: boolean
-  giro: number
-  velGiro: number
 }
 
 function spriteSuave(tamano: number) {
@@ -42,43 +38,6 @@ function spriteSuave(tamano: number) {
   g.addColorStop(1, "rgba(230,222,255,0)")
   ctx.fillStyle = g
   ctx.fillRect(0, 0, tamano, tamano)
-  return c
-}
-
-function spriteCristal(tamano: number) {
-  const c = document.createElement("canvas")
-  c.width = c.height = tamano
-  const ctx = c.getContext("2d")!
-  const centro = tamano / 2
-  const r = tamano * 0.4
-  ctx.translate(centro, centro)
-  ctx.strokeStyle = "rgba(255,255,255,0.95)"
-  ctx.lineCap = "round"
-  ctx.lineWidth = tamano * 0.035
-  ctx.shadowColor = "rgba(210,195,255,0.9)"
-  ctx.shadowBlur = tamano * 0.08
-  for (let i = 0; i < 6; i++) {
-    ctx.save()
-    ctx.rotate((i * Math.PI) / 3)
-    ctx.beginPath()
-    ctx.moveTo(0, 0)
-    ctx.lineTo(0, -r)
-    for (const [d, l] of [
-      [0.45, 0.24],
-      [0.7, 0.16],
-    ]) {
-      ctx.moveTo(0, -r * d)
-      ctx.lineTo(-r * l, -r * d - r * l)
-      ctx.moveTo(0, -r * d)
-      ctx.lineTo(r * l, -r * d - r * l)
-    }
-    ctx.stroke()
-    ctx.restore()
-  }
-  ctx.beginPath()
-  ctx.fillStyle = "rgba(255,255,255,0.95)"
-  ctx.arc(0, 0, tamano * 0.05, 0, Math.PI * 2)
-  ctx.fill()
   return c
 }
 
@@ -96,9 +55,7 @@ export function Nieve({ capa }: { capa: "fondo" | "frente" }) {
       window.matchMedia("(max-width: 900px)").matches || window.matchMedia("(pointer: coarse)").matches
     const dpr = Math.min(window.devicePixelRatio || 1, movil ? 1.5 : 2)
     const fps = movil ? 30 : 60
-
-    const suave = spriteSuave(64)
-    const cristal = spriteCristal(96)
+    const sprite = spriteSuave(64)
 
     let ancho = 0
     let alto = 0
@@ -113,29 +70,24 @@ export function Nieve({ capa }: { capa: "fondo" | "frente" }) {
 
     const cantidad =
       capa === "fondo"
-        ? Math.round((movil ? 70 : 150) * Math.min(1.3, Math.max(0.6, (ancho * alto) / (1440 * 900))))
+        ? Math.round((movil ? 60 : 130) * Math.min(1.3, Math.max(0.6, (ancho * alto) / (1440 * 900))))
         : movil
-          ? 6
-          : 16
+          ? 5
+          : 12
 
     const nuevoCopo = (alAzar: boolean): Copo => {
       const z = capa === "frente" ? 0.7 + Math.random() * 0.3 : Math.pow(Math.random(), 1.6)
-      const cristal = capa === "fondo" && Math.random() < 0.06
-      const tam =
-        capa === "frente" ? 4.2 + Math.random() * 2.8 : cristal ? 6 + z * 6 : 1.6 + z * 4.2
+      const tam = capa === "frente" ? 3.6 + Math.random() * 2.4 : 1.3 + z * 3.6
       return {
         x: Math.random() * ancho,
         y: alAzar ? Math.random() * alto : -tam * 2 - Math.random() * 40,
         z,
         tam,
-        caida: capa === "frente" ? 70 + Math.random() * 35 : 14 + z * 52 + Math.random() * 8,
+        caida: capa === "frente" ? 70 + Math.random() * 35 : 12 + z * 48 + Math.random() * 8,
         vaiven: 6 + Math.random() * 18,
         fase: Math.random() * Math.PI * 2,
         frecuencia: 0.25 + Math.random() * 0.5,
-        alfa: capa === "frente" ? 0.55 + Math.random() * 0.25 : cristal ? 0.28 + z * 0.3 : 0.3 + z * 0.55,
-        cristal,
-        giro: Math.random() * Math.PI * 2,
-        velGiro: (Math.random() - 0.5) * 0.8,
+        alfa: capa === "frente" ? 0.5 + Math.random() * 0.25 : 0.25 + z * 0.55,
       }
     }
 
@@ -163,24 +115,14 @@ export function Nieve({ capa }: { capa: "fondo" | "frente" }) {
       for (const c of copos) {
         c.y += c.caida * paso
         c.x += (viento * (0.4 + c.z * 0.6) + Math.sin(tiempo * c.frecuencia + c.fase) * c.vaiven * 0.5) * paso
-        c.giro += c.velGiro * paso
 
         if (c.y - c.tam * 2 > alto) Object.assign(c, nuevoCopo(false))
         if (c.x < -40) c.x += ancho + 80
         else if (c.x > ancho + 40) c.x -= ancho + 80
 
+        const s = c.tam * 2.6
         ctx.globalAlpha = c.alfa
-        if (c.cristal) {
-          const s = c.tam * 2.2
-          ctx.save()
-          ctx.translate(c.x, c.y)
-          ctx.rotate(c.giro)
-          ctx.drawImage(cristal, -s / 2, -s / 2, s, s)
-          ctx.restore()
-        } else {
-          const s = c.tam * 2.6
-          ctx.drawImage(suave, c.x - s / 2, c.y - s / 2, s, s)
-        }
+        ctx.drawImage(sprite, c.x - s / 2, c.y - s / 2, s, s)
       }
       ctx.globalAlpha = 1
     }

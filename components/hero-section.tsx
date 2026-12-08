@@ -8,8 +8,9 @@ import { Button } from "@/components/ui/button"
 import { FloatingElement } from "./home-animations"
 import { ShinyText } from "./effects"
 import { useNavidad } from "./navidad/temporada"
-import { AdornosColgantes } from "./navidad/adornos-colgantes"
-import { Gorro } from "./navidad/gorro"
+import { GloboDeNieve } from "./navidad/globo-de-nieve"
+import { LuzDorada } from "./navidad/luz-dorada"
+import StarBorder from "./reactbits/StarBorder"
 
 const ease = [0.25, 0.4, 0.25, 1] as const
 
@@ -25,16 +26,8 @@ export function HeroSection() {
         aria-hidden="true"
       />
 
-      {/* Navidad: bolas y estrellas colgando a los costados, y un halo dorado bajo el logo */}
-      {navidad && (
-        <>
-          <AdornosColgantes variante="hero" />
-          <div
-            className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,rgba(242,196,109,0.10),transparent_45%)]"
-            aria-hidden="true"
-          />
-        </>
-      )}
+      {/* Navidad: un haz de luz dorada baja sobre la bola de nieve */}
+      {navidad && <LuzDorada />}
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 py-24 lg:px-8">
         <div className="mx-auto max-w-3xl text-center">
@@ -57,7 +50,17 @@ export function HeroSection() {
             )}
           </motion.div>
 
-          {/* Logo */}
+          {/* Logo (en Navidad, adentro de una bola de nieve que se sacude al tocarla) */}
+          {navidad ? (
+            <motion.div
+              className="mx-auto mt-4 w-64 sm:w-72 lg:w-80"
+              initial={{ opacity: 0, scale: 0.85 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 1.1, delay: 0.15, ease }}
+            >
+              <GloboDeNieve className="w-full" />
+            </motion.div>
+          ) : (
           <FloatingElement duration={9} distance={8} className="mt-10">
             <motion.div
               className="relative mx-auto h-32 w-32 lg:h-40 lg:w-40"
@@ -79,18 +82,9 @@ export function HeroSection() {
                 priority
                 className="relative h-full w-full rounded-full object-contain ring-1 ring-white/10 drop-shadow-[0_10px_40px_hsl(265_55%_65%/0.35)]"
               />
-              {navidad && (
-                <motion.div
-                  className="absolute -right-[17%] -top-[27%] w-[64%]"
-                  initial={{ opacity: 0, y: -30, rotate: 40 }}
-                  animate={{ opacity: 1, y: 0, rotate: 22 }}
-                  transition={{ type: "spring", stiffness: 120, damping: 11, delay: 1.1 }}
-                >
-                  <Gorro className="w-full" />
-                </motion.div>
-              )}
             </motion.div>
           </FloatingElement>
+          )}
 
           {/* Titular: el tagline de la marca */}
           <div className="mt-10 overflow-hidden">
@@ -153,17 +147,42 @@ export function HeroSection() {
               </Button>
             </motion.div>
             <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>
-              <Button
-                size="lg"
-                variant="outline"
-                className="border-primary/30 bg-background/30 px-8 py-6 text-base backdrop-blur-sm hover:border-primary/60 hover:bg-primary/10"
-                asChild
-              >
-                <Link href="/combos">
-                  <Gift className={navidad ? "mr-2 h-4 w-4 text-[#FF8A9A]" : "mr-2 h-4 w-4 text-primary"} />
-                  {navidad ? "Armar un regalo" : "Armar mi combo"}
-                </Link>
-              </Button>
+              {navidad ? (
+                // Borde con una estrella dorada que lo recorre (React Bits · Star Border)
+                <StarBorder
+                  as={Link}
+                  href="/combos"
+                  color="#FFE3A3"
+                  trailColor="#F2C46D"
+                  radius={10}
+                  thickness={1}
+                  duration={5}
+                  stars={2}
+                  glow={1}
+                  sparkle
+                  hover="brighten"
+                  backgroundColor="rgba(12, 10, 24, 0.55)"
+                  textColor="#FFFFFF"
+                  borderColor="rgba(242, 196, 109, 0.28)"
+                  className="h-[52px] px-8 text-base font-semibold backdrop-blur-sm"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/navidad/regalo.png" alt="" aria-hidden="true" width={60} height={64} className="h-5 w-auto" />
+                  Armar un regalo
+                </StarBorder>
+              ) : (
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="border-primary/30 bg-background/30 px-8 py-6 text-base backdrop-blur-sm hover:border-primary/60 hover:bg-primary/10"
+                  asChild
+                >
+                  <Link href="/combos">
+                    <Gift className="mr-2 h-4 w-4 text-primary" />
+                    Armar mi combo
+                  </Link>
+                </Button>
+              )}
             </motion.div>
           </motion.div>
 

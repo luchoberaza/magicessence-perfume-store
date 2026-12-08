@@ -5,7 +5,7 @@ import { motion } from "framer-motion"
 import { ArrowLeft, Sparkles } from "lucide-react"
 import { GlowOrb } from "./home-animations"
 import { useNavidad } from "./navidad/temporada"
-import { AdornosColgantes } from "./navidad/adornos-colgantes"
+import { LuzDorada } from "./navidad/luz-dorada"
 
 interface PageHeroProps {
   title: string
@@ -37,7 +37,7 @@ export function PageHero({ title, highlight, subtitle, backLink }: PageHeroProps
         aria-hidden="true"
       />
 
-      {navidad && <AdornosColgantes variante="compacto" />}
+      {navidad && <LuzDorada intensidad={0.5} />}
 
       <div className="relative mx-auto max-w-7xl px-4 pb-12 pt-16 lg:px-8 lg:pb-16 lg:pt-20">
         {/* Back link */}

@@ -11,8 +11,7 @@ import { CartDrawer } from "./cart-drawer"
 import { ShinyText } from "./effects"
 import { cn } from "@/lib/utils"
 import { useNavidad } from "./navidad/temporada"
-import { GuirnaldaLuces } from "./navidad/guirnalda-luces"
-import { Gorro } from "./navidad/gorro"
+import { MicroLuces } from "./navidad/micro-luces"
 
 const NAV_LINKS = [
   { href: "/", label: "Inicio" },
@@ -72,9 +71,6 @@ export function StoreHeader() {
                 priority
                 className="relative h-10 w-10 rounded-full ring-1 ring-white/10 transition-transform duration-500 group-hover:scale-105"
               />
-              {navidad && (
-                <Gorro className="absolute -left-[11px] -top-[15px] w-[30px] -rotate-[24deg] -scale-x-100 transition-transform duration-500 group-hover:-rotate-[14deg]" />
-              )}
             </span>
             <span className="flex flex-col leading-none">
               <ShinyText className="text-[15px] font-semibold uppercase tracking-[0.18em]">
@@ -190,8 +186,11 @@ export function StoreHeader() {
           )}
         </AnimatePresence>
 
-        {/* Navidad: tira de luces colgando del borde del header */}
-        {navidad && <GuirnaldaLuces />}
+        {/* Navidad: microluces de alambre colgando del borde del header. Al bajar suben y quedan
+            pegadas al borde, para no tapar el contenido que pasa por debajo. */}
+        {navidad && (
+          <MicroLuces className={cn("transition-transform duration-500", scrolled && "-translate-y-[13px]")} />
+        )}
       </header>
 
       <CartDrawer open={cartOpen} onOpenChange={setCartOpen} />
