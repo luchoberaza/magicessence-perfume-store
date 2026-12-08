@@ -3,14 +3,19 @@
 import Link from "next/link"
 import Image from "next/image"
 import { motion } from "framer-motion"
-import { ArrowRight, Gift, MapPin } from "lucide-react"
+import { ArrowRight, Gift, MapPin, Snowflake } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { FloatingElement } from "./home-animations"
 import { ShinyText } from "./effects"
+import { useNavidad } from "./navidad/temporada"
+import { AdornosColgantes } from "./navidad/adornos-colgantes"
+import { Gorro } from "./navidad/gorro"
 
 const ease = [0.25, 0.4, 0.25, 1] as const
 
 export function HeroSection() {
+  const navidad = useNavidad()
+
   return (
     <section className="relative flex min-h-[100svh] items-center justify-center overflow-hidden">
       {/* El fondo animado vive en <SiteBackground/>; aca solo se refuerza el
@@ -20,6 +25,17 @@ export function HeroSection() {
         aria-hidden="true"
       />
 
+      {/* Navidad: bolas y estrellas colgando a los costados, y un halo dorado bajo el logo */}
+      {navidad && (
+        <>
+          <AdornosColgantes variante="hero" />
+          <div
+            className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,rgba(242,196,109,0.10),transparent_45%)]"
+            aria-hidden="true"
+          />
+        </>
+      )}
+
       <div className="relative z-10 mx-auto max-w-7xl px-4 py-24 lg:px-8">
         <div className="mx-auto max-w-3xl text-center">
           {/* Ubicacion */}
@@ -28,10 +44,17 @@ export function HeroSection() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease }}
           >
-            <span className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/[0.07] px-4 py-1.5 text-[11px] font-medium uppercase tracking-[0.2em] text-primary backdrop-blur-sm">
-              <MapPin className="h-3.5 w-3.5" />
-              Salto, Uruguay
-            </span>
+            {navidad ? (
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#F2C46D]/30 bg-[#F2C46D]/[0.07] px-4 py-1.5 text-[11px] font-medium uppercase tracking-[0.2em] text-[#F5D58A] backdrop-blur-sm">
+                <Snowflake className="h-3.5 w-3.5" />
+                Navidad en Salto, Uruguay
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/[0.07] px-4 py-1.5 text-[11px] font-medium uppercase tracking-[0.2em] text-primary backdrop-blur-sm">
+                <MapPin className="h-3.5 w-3.5" />
+                Salto, Uruguay
+              </span>
+            )}
           </motion.div>
 
           {/* Logo */}
@@ -56,6 +79,16 @@ export function HeroSection() {
                 priority
                 className="relative h-full w-full rounded-full object-contain ring-1 ring-white/10 drop-shadow-[0_10px_40px_hsl(265_55%_65%/0.35)]"
               />
+              {navidad && (
+                <motion.div
+                  className="absolute -right-[17%] -top-[27%] w-[64%]"
+                  initial={{ opacity: 0, y: -30, rotate: 40 }}
+                  animate={{ opacity: 1, y: 0, rotate: 22 }}
+                  transition={{ type: "spring", stiffness: 120, damping: 11, delay: 1.1 }}
+                >
+                  <Gorro className="w-full" />
+                </motion.div>
+              )}
             </motion.div>
           </FloatingElement>
 
@@ -69,11 +102,21 @@ export function HeroSection() {
             >
               Despertá tu{" "}
               <span className="relative whitespace-nowrap">
-                <span className="bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent">
+                <span
+                  className={
+                    navidad
+                      ? "bg-gradient-to-r from-[#F5D58A] via-primary to-[#F5D58A] bg-clip-text text-transparent"
+                      : "bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent"
+                  }
+                >
                   esencia
                 </span>
                 <motion.span
-                  className="absolute -bottom-1.5 left-0 h-[2px] bg-gradient-to-r from-primary via-accent to-transparent"
+                  className={
+                    navidad
+                      ? "absolute -bottom-1.5 left-0 h-[2px] bg-gradient-to-r from-[#F2C46D] via-primary to-transparent"
+                      : "absolute -bottom-1.5 left-0 h-[2px] bg-gradient-to-r from-primary via-accent to-transparent"
+                  }
                   initial={{ width: 0 }}
                   animate={{ width: "100%" }}
                   transition={{ duration: 1, delay: 1.1, ease }}
@@ -89,8 +132,9 @@ export function HeroSection() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.6 }}
           >
-            Perfumes premium, decants y combos armados por vos. Calidad, variedad
-            y atencion cercana en Salto.
+            {navidad
+              ? "Esta Navidad, regalá perfumes, decants y combos armados por vos. Calidad, variedad y atención cercana en Salto."
+              : "Perfumes premium, decants y combos armados por vos. Calidad, variedad y atencion cercana en Salto."}
           </motion.p>
 
           {/* Acciones */}
@@ -116,8 +160,8 @@ export function HeroSection() {
                 asChild
               >
                 <Link href="/combos">
-                  <Gift className="mr-2 h-4 w-4 text-primary" />
-                  Armar mi combo
+                  <Gift className={navidad ? "mr-2 h-4 w-4 text-[#FF8A9A]" : "mr-2 h-4 w-4 text-primary"} />
+                  {navidad ? "Armar un regalo" : "Armar mi combo"}
                 </Link>
               </Button>
             </motion.div>

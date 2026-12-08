@@ -4,21 +4,23 @@ import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import {
   LogOut, Package, LayoutGrid, Percent, Sparkles,
-  ChevronRight, TrendingUp, Box, Layers, Activity, Gift
+  ChevronRight, TrendingUp, Box, Layers, Activity, Gift, Settings2
 } from "lucide-react"
 import { CategoriesTab } from "./categories-tab"
 import { ProductsTab } from "./products-tab"
 import { DiscountsTab } from "./discounts-tab"
 import { CombosTab } from "./combos-tab"
+import { SettingsTab } from "./settings-tab"
 import { cn } from "@/lib/utils"
 
-type View = "products" | "categories" | "combos" | "discounts"
+type View = "products" | "categories" | "combos" | "discounts" | "settings"
 
 const navigation = [
   { id: "products" as View, label: "Productos", icon: Package, shortcut: "1" },
   { id: "categories" as View, label: "Categorias", icon: Layers, shortcut: "2" },
   { id: "combos" as View, label: "Combos", icon: Gift, shortcut: "3" },
   { id: "discounts" as View, label: "Descuentos", icon: Percent, shortcut: "4" },
+  { id: "settings" as View, label: "Ajustes", icon: Settings2, shortcut: "5" },
 ]
 
 export default function AdminDashboard() {
@@ -66,6 +68,7 @@ export default function AdminDashboard() {
       if (e.key === "2") setView("categories")
       if (e.key === "3") setView("combos")
       if (e.key === "4") setView("discounts")
+      if (e.key === "5") setView("settings")
     }
     window.addEventListener("keydown", handleKey)
     return () => window.removeEventListener("keydown", handleKey)
@@ -180,6 +183,7 @@ export default function AdminDashboard() {
           {view === "categories" && <CategoriesTab />}
           {view === "combos" && <CombosTab />}
           {view === "discounts" && <DiscountsTab />}
+          {view === "settings" && <SettingsTab />}
         </div>
       </main>
 
@@ -191,7 +195,7 @@ export default function AdminDashboard() {
               key={item.id}
               onClick={() => setView(item.id)}
               className={cn(
-                "flex flex-col items-center gap-1 rounded-xl px-5 py-1.5 transition-all",
+                "flex flex-col items-center gap-1 rounded-xl px-3 py-1.5 transition-all",
                 view === item.id ? "text-violet-400" : "text-muted-foreground/50 active:text-foreground"
               )}
             >

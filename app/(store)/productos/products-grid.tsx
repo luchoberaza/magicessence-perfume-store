@@ -35,7 +35,8 @@ export function ProductsGrid({
   const [search, setSearch] = useState("")
   const [categoryFilter, setCategoryFilter] = useState("all")
   const [stockOnly, setStockOnly] = useState(false)
-  const [sort, setSort] = useState("newest")
+  // "linea": el orden en que llegan del servidor, agrupados por marca y linea (P-001).
+  const [sort, setSort] = useState("linea")
 
   const filtered = useMemo(() => {
     let result = [...initialProducts]
@@ -63,6 +64,9 @@ export function ProductsGrid({
     }
 
     switch (sort) {
+      case "newest":
+        result.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+        break
       case "name-asc":
         result.sort((a, b) => a.name.localeCompare(b.name))
         break
@@ -123,6 +127,7 @@ export function ProductsGrid({
               <SelectValue placeholder="Ordenar" />
             </SelectTrigger>
             <SelectContent>
+              <SelectItem value="linea">Por marca</SelectItem>
               <SelectItem value="newest">Mas recientes</SelectItem>
               <SelectItem value="name-asc">A - Z</SelectItem>
               <SelectItem value="name-desc">Z - A</SelectItem>

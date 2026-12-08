@@ -11,6 +11,8 @@ export interface Product {
   name: string
   slug: string
   brand: string | null
+  /** Linea dentro de la marca (Stronger With You, Hawas, Odyssey...). Agrupa el catalogo. */
+  line: string | null
   description: string | null
   category_id: number | null
   color_hex: string | null

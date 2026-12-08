@@ -10,6 +10,13 @@ function normalizeHex(input: unknown): string | null {
   return /^#[0-9A-Fa-f]{6}$/.test(s) ? s : null
 }
 
+/** Marca y linea sin espacios de mas: asi el catalogo las agrupa bien (P-001). */
+function textoLimpio(input: unknown): string | null {
+  if (typeof input !== "string") return null
+  const s = input.trim().replace(/\s+/g, " ")
+  return s || null
+}
+
 function revalidateStore() {
   try {
     // (store) NO es parte de la URL real
@@ -45,7 +52,7 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   if (!(await isAuthenticated())) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
-  const { name, slug, brand, description, category_id, category_ids, color_hex, featured, sale_by_order, encargue_price_int, is_active } = await request.json()
+  const { name, slug, brand, line, description, category_id, category_ids, color_hex, featured, sale_by_order, encargue_price_int, is_active } = await request.json()
   const hex = normalizeHex(color_hex)
   if (color_hex && !hex) {
     return NextResponse.json({ error: "color_hex inválido (usa formato #RRGGBB)" }, { status: 400 })
@@ -58,8 +65,8 @@ export async function POST(request: NextRequest) {
   const primaryCategoryId = catIds[0] ?? (category_id ? parseInt(String(category_id)) : null)
   const encarguePrice = encargue_price_int != null ? parseInt(String(encargue_price_int)) : null
   const rows = await sql`
-    INSERT INTO products (name, slug, brand, description, color_hex, category_id, featured, sale_by_order, encargue_price_int, is_active)
-VALUES (${name}, ${slug}, ${brand || null}, ${description || null}, ${hex}, ${primaryCategoryId || null}, ${featured || false}, ${sale_by_order || false}, ${Number.isFinite(encarguePrice) ? encarguePrice : null}, ${is_active !== false})
+    INSERT INTO products (name, slug, brand, line, description, color_hex, category_id, featured, sale_by_order, encargue_price_int, is_active)
+VALUES (${name}, ${slug}, ${textoLimpio(brand)}, ${textoLimpio(line)}, ${description || null}, ${hex}, ${primaryCategoryId || null}, ${featured || false}, ${sale_by_order || false}, ${Number.isFinite(encarguePrice) ? encarguePrice : null}, ${is_active !== false})
     RETURNING *
   `
   const created = rows[0] as { id: number } | undefined
@@ -76,7 +83,7 @@ VALUES (${name}, ${slug}, ${brand || null}, ${description || null}, ${hex}, ${pr
 
 export async function PUT(request: NextRequest) {
   if (!(await isAuthenticated())) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
-  const { id, name, slug, brand, description, category_id, category_ids, color_hex, featured, sale_by_order, encargue_price_int, is_active } = await request.json()
+  const { id, name, slug, brand, line, description, category_id, category_ids, color_hex, featured, sale_by_order, encargue_price_int, is_active } = await request.json()
   const hex = normalizeHex(color_hex)
   if (color_hex && !hex) {
     return NextResponse.json({ error: "color_hex inválido (usa formato #RRGGBB)" }, { status: 400 })
@@ -89,7 +96,7 @@ export async function PUT(request: NextRequest) {
   const primaryCategoryId = catIds[0] ?? (category_id ? parseInt(String(category_id)) : null)
   const encarguePrice = encargue_price_int != null ? parseInt(String(encargue_price_int)) : null
   const rows = await sql`
-    UPDATE products SET name = ${name}, slug = ${slug}, brand = ${brand || null}, description = ${description || null},
+    UPDATE products SET name = ${name}, slug = ${slug}, brand = ${textoLimpio(brand)}, line = ${textoLimpio(line)}, description = ${description || null},
   color_hex = ${hex}, category_id = ${primaryCategoryId || null}, featured = ${featured || false}, sale_by_order = ${sale_by_order || false}, encargue_price_int = ${Number.isFinite(encarguePrice) ? encarguePrice : null}, is_active = ${is_active !== false}
     WHERE id = ${id} RETURNING *
   `

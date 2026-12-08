@@ -1,6 +1,10 @@
+"use client"
+
 import Link from "next/link"
 import Image from "next/image"
-import { Instagram, MessageCircle, MapPin } from "lucide-react"
+import { Instagram, MessageCircle, MapPin, Snowflake } from "lucide-react"
+import { useNavidad } from "./navidad/temporada"
+import { Gorro } from "./navidad/gorro"
 
 const NAV = [
   { href: "/", label: "Inicio" },
@@ -12,19 +16,28 @@ const NAV = [
 ]
 
 export function StoreFooter() {
+  const navidad = useNavidad()
+
   return (
     <footer className="relative border-t border-border/30 bg-card/40 backdrop-blur-md">
+      {/* Navidad: nieve acumulada sobre el borde del footer */}
+      {navidad && (
+        <div aria-hidden="true" className="navidad-nieve-acumulada pointer-events-none absolute inset-x-0 -top-[22px] h-[24px]" />
+      )}
       <div className="mx-auto max-w-7xl px-4 py-12 lg:px-8">
         <div className="flex flex-col items-center gap-8 text-center md:flex-row md:items-start md:justify-between md:text-left">
           {/* Marca */}
           <div className="flex flex-col items-center gap-4 md:flex-row md:items-center">
-            <Image
-              src="/logo-mistic.png"
-              alt="Mistic Essence"
-              width={64}
-              height={64}
-              className="h-16 w-16 rounded-full ring-1 ring-white/10"
-            />
+            <div className="relative">
+              <Image
+                src="/logo-mistic.png"
+                alt="Mistic Essence"
+                width={64}
+                height={64}
+                className="h-16 w-16 rounded-full ring-1 ring-white/10"
+              />
+              {navidad && <Gorro className="absolute -left-[16px] -top-[22px] w-[44px] -rotate-[22deg] -scale-x-100" />}
+            </div>
             <div>
               <p className="text-base font-semibold uppercase tracking-[0.18em] text-foreground">
                 Mistic <span className="text-primary">Essence</span>
@@ -79,7 +92,17 @@ export function StoreFooter() {
         </div>
 
         <div className="mt-10 border-t border-border/30 pt-6 text-center text-xs text-muted-foreground">
-          Mistic Essence - Salto, Uruguay
+          {navidad ? (
+            <p className="flex flex-col items-center gap-2 sm:flex-row sm:justify-center sm:gap-3">
+              <span className="navidad-texto-oro inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.2em]">
+                Felices fiestas
+              </span>
+              <Snowflake className="hidden h-3 w-3 text-[#F5D58A]/60 sm:block" aria-hidden="true" />
+              <span>Gracias por elegirnos este año · Mistic Essence - Salto, Uruguay</span>
+            </p>
+          ) : (
+            "Mistic Essence - Salto, Uruguay"
+          )}
         </div>
       </div>
     </footer>

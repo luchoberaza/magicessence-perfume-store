@@ -1,5 +1,6 @@
 import { sql } from "./db"
 import type { Category, ProductWithDetails, Variant, ProductImage, ComboWithDetails, ComboPoolProduct } from "./types"
+import { ordenarPorLinea } from "./domain/orden-catalogo"
 
 export async function getCategories(): Promise<Category[]> {
   const rows = await sql`SELECT * FROM categories ORDER BY sort_order ASC, name ASC`
@@ -126,7 +127,8 @@ export async function getProducts(options?: {
     }
   }
 
-  return products
+  // El catalogo sale agrupado por marca y linea (P-001); "Mas recientes" se ordena en la grilla.
+  return ordenarPorLinea(products)
 }
 
 export async function getProductBySlug(slug: string): Promise<ProductWithDetails | null> {

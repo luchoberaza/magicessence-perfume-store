@@ -10,6 +10,9 @@ import { useCart } from "@/lib/cart-store"
 import { CartDrawer } from "./cart-drawer"
 import { ShinyText } from "./effects"
 import { cn } from "@/lib/utils"
+import { useNavidad } from "./navidad/temporada"
+import { GuirnaldaLuces } from "./navidad/guirnalda-luces"
+import { Gorro } from "./navidad/gorro"
 
 const NAV_LINKS = [
   { href: "/", label: "Inicio" },
@@ -27,6 +30,7 @@ export function StoreHeader() {
   const [hovered, setHovered] = useState<string | null>(null)
   const { itemCount } = useCart()
   const pathname = usePathname()
+  const navidad = useNavidad()
 
   // El header arranca transparente sobre el hero y se opaca al bajar.
   useEffect(() => {
@@ -68,6 +72,9 @@ export function StoreHeader() {
                 priority
                 className="relative h-10 w-10 rounded-full ring-1 ring-white/10 transition-transform duration-500 group-hover:scale-105"
               />
+              {navidad && (
+                <Gorro className="absolute -left-[11px] -top-[15px] w-[30px] -rotate-[24deg] -scale-x-100 transition-transform duration-500 group-hover:-rotate-[14deg]" />
+              )}
             </span>
             <span className="flex flex-col leading-none">
               <ShinyText className="text-[15px] font-semibold uppercase tracking-[0.18em]">
@@ -182,6 +189,9 @@ export function StoreHeader() {
             </motion.nav>
           )}
         </AnimatePresence>
+
+        {/* Navidad: tira de luces colgando del borde del header */}
+        {navidad && <GuirnaldaLuces />}
       </header>
 
       <CartDrawer open={cartOpen} onOpenChange={setCartOpen} />

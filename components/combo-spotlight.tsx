@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import type { ComboWithDetails } from "@/lib/types"
 import { GlowBorder, ScrollReveal, SpotlightCard, TiltCard } from "./effects"
 import { FadeIn, StaggerContainer, StaggerItem } from "./home-animations"
+import { useNavidad } from "./navidad/temporada"
 
 const PASOS = [
   { icon: Gift, title: "Elegí el combo", desc: "Por cantidad, tamaño y familia" },
@@ -21,6 +22,7 @@ const PASOS = [
  * del final de la home.
  */
 export function ComboSpotlight({ combos }: { combos: ComboWithDetails[] }) {
+  const navidad = useNavidad()
   if (combos.length === 0) return null
 
   // Se destaca el primero que efectivamente se pueda armar hoy.
@@ -33,10 +35,17 @@ export function ComboSpotlight({ combos }: { combos: ComboWithDetails[] }) {
         {/* Encabezado */}
         <div className="mb-10 text-center">
           <FadeIn>
-            <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">
-              <Sparkles className="h-3 w-3" />
-              Nuevo
-            </span>
+            {navidad ? (
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#F2C46D]/30 bg-[#F2C46D]/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#F5D58A]">
+                <Gift className="h-3 w-3" />
+                Ideal para regalar
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">
+                <Sparkles className="h-3 w-3" />
+                Nuevo
+              </span>
+            )}
           </FadeIn>
           <h2 className="mt-4 text-balance text-3xl font-bold tracking-tight text-foreground lg:text-5xl">
             <ScrollReveal text="Armá tu propio combo" />

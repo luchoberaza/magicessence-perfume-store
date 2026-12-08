@@ -10,9 +10,12 @@ import { formatUYU } from "@/lib/currency"
 import { cn } from "@/lib/utils"
 import { toast } from "sonner"
 import type { ProductWithDetails, Variant } from "@/lib/types"
+import { useNavidad } from "@/components/navidad/temporada"
+import { Gorro } from "@/components/navidad/gorro"
 
 export function ProductDetail({ product }: { product: ProductWithDetails }) {
   const { addItem } = useCart()
+  const navidad = useNavidad()
 
   const stockVariants = product.variants.filter((v) => !v.by_order)
   const orderVariants = product.variants.filter((v) => v.by_order)
@@ -159,31 +162,34 @@ export function ProductDetail({ product }: { product: ProductWithDetails }) {
     <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
       {/* Images */}
       <div className="space-y-3">
-        <div className="relative aspect-square overflow-hidden rounded-2xl border border-border/50 bg-card/30 backdrop-blur-sm">
-          {product.images.length > 0 ? (
-            <img
-              src={product.images[selectedImage]?.url}
-              alt={product.name}
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center text-muted-foreground">
-              Sin imagen
-            </div>
-          )}
-          {!hasAnyStock && !hasOrderOption && (
-            <div className="absolute inset-0 flex items-center justify-center bg-background/70 backdrop-blur-sm">
-              <span className="rounded-xl bg-secondary px-6 py-3 text-lg font-bold uppercase tracking-wider text-muted-foreground">
-                Sin stock
-              </span>
-            </div>
-          )}
-          {hasOrderOption && (
-            <Badge className="absolute right-3 top-3 border-0 bg-amber-500/90 text-amber-950 backdrop-blur-sm">
-              <Package className="mr-1 h-3 w-3" />
-              {hasAnyStock ? "Disponible por encargue" : "Venta por encargue"}
-            </Badge>
-          )}
+        <div className="relative">
+          {navidad && <Gorro className="absolute -right-4 -top-7 z-10 w-20 rotate-[20deg] sm:w-24" />}
+          <div className="relative aspect-square overflow-hidden rounded-2xl border border-border/50 bg-card/30 backdrop-blur-sm">
+            {product.images.length > 0 ? (
+              <img
+                src={product.images[selectedImage]?.url}
+                alt={product.name}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                Sin imagen
+              </div>
+            )}
+            {!hasAnyStock && !hasOrderOption && (
+              <div className="absolute inset-0 flex items-center justify-center bg-background/70 backdrop-blur-sm">
+                <span className="rounded-xl bg-secondary px-6 py-3 text-lg font-bold uppercase tracking-wider text-muted-foreground">
+                  Sin stock
+                </span>
+              </div>
+            )}
+            {hasOrderOption && (
+              <Badge className={cn("absolute top-3 border-0 bg-amber-500/90 text-amber-950 backdrop-blur-sm", navidad ? "left-3" : "right-3")}>
+                <Package className="mr-1 h-3 w-3" />
+                {hasAnyStock ? "Disponible por encargue" : "Venta por encargue"}
+              </Badge>
+            )}
+          </div>
         </div>
         {product.images.length > 1 && (
           <div className="flex gap-2 overflow-x-auto pb-1">

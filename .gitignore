@@ -13,3 +13,6 @@ node_modules/
 
 # Playwright MCP artifacts
 .playwright-mcp/
+
+# Notas internas del proyecto: no se publican (el repo es publico)
+context/

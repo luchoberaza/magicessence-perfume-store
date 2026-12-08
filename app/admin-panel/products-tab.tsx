@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState, useCallback } from "react"
+import { useEffect, useState, useCallback, useMemo } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils"
 interface Variant { id: number; name: string; ml: number | null; price_int: number; in_stock: boolean; is_active: boolean; by_order: boolean }
 interface ProductImage { id: number; url: string; sort_order: number }
 interface Product {
-  id: number; name: string; slug: string; brand: string | null; description: string | null
+  id: number; name: string; slug: string; brand: string | null; line: string | null; description: string | null
   category_id: number | null; category_ids?: number[]; color_hex: string | null
   category_name: string | null; featured: boolean; sale_by_order: boolean
   encargue_price_int: number | null; is_active: boolean
@@ -48,7 +48,7 @@ export function ProductsTab() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false)
   const [form, setForm] = useState({
-    name: "", slug: "", brand: "", description: "", color_hex: "",
+    name: "", slug: "", brand: "", line: "", description: "", color_hex: "",
     category_ids: [] as number[], featured: false, sale_by_order: false,
     encargue_price_int: "", is_active: true,
   })
@@ -71,19 +71,19 @@ export function ProductsTab() {
 
   function openCreate() {
     setEditing(null)
-    setForm({ name: "", slug: "", brand: "", description: "", color_hex: "", category_ids: [], featured: false, sale_by_order: false, encargue_price_int: "", is_active: true })
+    setForm({ name: "", slug: "", brand: "", line: "", description: "", color_hex: "", category_ids: [], featured: false, sale_by_order: false, encargue_price_int: "", is_active: true })
     setDialogOpen(true)
   }
 
   function openEdit(p: Product) {
     setEditing(p)
     const catIds = (p.category_ids?.length) ? p.category_ids : (p.category_id ? [p.category_id] : [])
-    setForm({ name: p.name, slug: p.slug, brand: p.brand || "", description: p.description || "", color_hex: p.color_hex || "", category_ids: catIds, featured: p.featured, sale_by_order: p.sale_by_order, encargue_price_int: p.encargue_price_int ? String(p.encargue_price_int) : "", is_active: p.is_active })
+    setForm({ name: p.name, slug: p.slug, brand: p.brand || "", line: p.line || "", description: p.description || "", color_hex: p.color_hex || "", category_ids: catIds, featured: p.featured, sale_by_order: p.sale_by_order, encargue_price_int: p.encargue_price_int ? String(p.encargue_price_int) : "", is_active: p.is_active })
     setDialogOpen(true)
   }
 
   async function handleSave() {
-    const body = { ...form, color_hex: form.color_hex?.trim() || null, encargue_price_int: form.encargue_price_int ? parseInt(form.encargue_price_int) : null, category_ids: form.category_ids, ...(editing ? { id: editing.id } : {}) }
+    const body = { ...form, brand: form.brand.trim(), line: form.line.trim() || null, color_hex: form.color_hex?.trim() || null, encargue_price_int: form.encargue_price_int ? parseInt(form.encargue_price_int) : null, category_ids: form.category_ids, ...(editing ? { id: editing.id } : {}) }
     const method = editing ? "PUT" : "POST"
     const res = await fetch("/api/admin/products", { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
     if (res.ok) { toast.success(editing ? "Producto actualizado" : "Producto creado"); setDialogOpen(false); fetchAll() }
@@ -129,7 +129,12 @@ export function ProductsTab() {
     fetchAll()
   }
 
-  const filtered = products.filter((p) => p.name.toLowerCase().includes(searchQuery.toLowerCase()) || p.brand?.toLowerCase().includes(searchQuery.toLowerCase()))
+  const filtered = products.filter((p) => p.name.toLowerCase().includes(searchQuery.toLowerCase()) || p.brand?.toLowerCase().includes(searchQuery.toLowerCase()) || p.line?.toLowerCase().includes(searchQuery.toLowerCase()))
+
+  // Sugerencias para Marca y Linea: escribir la marca siempre igual es lo que mantiene
+  // juntos a los perfumes en el catalogo (se ordena por marca y linea).
+  const marcasCargadas = useMemo(() => valoresUnicos(products.map((p) => p.brand)), [products])
+  const lineasCargadas = useMemo(() => valoresUnicos(products.map((p) => p.line)), [products])
 
   useEffect(() => {
     if (selectedProduct) {
@@ -298,7 +303,7 @@ export function ProductsTab() {
                         {p.sale_by_order && <span className="shrink-0 rounded bg-amber-500/10 px-1 py-0.5 text-[9px] font-semibold uppercase text-amber-400">enc</span>}
                       </div>
                       <div className="flex items-center gap-2 text-[11px] text-muted-foreground/60">
-                        <span>{p.brand || "—"}</span>
+                        <span>{p.brand || "—"}{p.line ? ` · ${p.line}` : ""}</span>
                         {totalVariants > 0 && <><span className="text-border/40">·</span><span className={stockCount > 0 ? "text-emerald-400/70" : ""}>{stockCount}/{totalVariants}</span></>}
                         {orderCount > 0 && <><span className="text-border/40">·</span><span className="text-amber-400/70">{orderCount} enc</span></>}
                       </div>
@@ -364,7 +369,8 @@ export function ProductsTab() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground/60">Marca</Label>
-                <Input value={form.brand} onChange={(e) => setForm({ ...form, brand: e.target.value })} className="h-9 border-border/20 bg-white/[0.03] text-sm" />
+                <Input value={form.brand} onChange={(e) => setForm({ ...form, brand: e.target.value })} list="marcas-cargadas" autoComplete="off" className="h-9 border-border/20 bg-white/[0.03] text-sm" />
+                <datalist id="marcas-cargadas">{marcasCargadas.map((m) => <option key={m} value={m} />)}</datalist>
               </div>
               <div className="space-y-1.5">
                 <Label className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground/60">Color titulo</Label>
@@ -384,6 +390,12 @@ export function ProductsTab() {
                   {form.color_hex && <button type="button" onClick={() => setForm({ ...form, color_hex: "" })} className="flex h-5 w-5 items-center justify-center rounded-full ring-1 ring-white/10 hover:ring-red-400/50"><X className="h-2.5 w-2.5 text-muted-foreground/50" /></button>}
                 </div>
               </div>
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground/60">Linea <span className="normal-case tracking-normal text-muted-foreground/40">(opcional)</span></Label>
+              <Input value={form.line} onChange={(e) => setForm({ ...form, line: e.target.value })} list="lineas-cargadas" autoComplete="off" placeholder="Ej: Stronger With You, Hawas, Odyssey" className="h-9 border-border/20 bg-white/[0.03] text-sm" />
+              <datalist id="lineas-cargadas">{lineasCargadas.map((l) => <option key={l} value={l} />)}</datalist>
+              <p className="text-[11px] leading-snug text-muted-foreground/50">En la web los perfumes salen agrupados por marca. Los que tienen la misma linea quedan siempre juntos, aunque los cargues en fechas distintas.</p>
             </div>
             <div className="space-y-1.5">
               <Label className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground/60">Categorias</Label>
@@ -470,4 +482,14 @@ export function ProductsTab() {
       </AlertDialog>
     </>
   )
+}
+
+/** Valores distintos (sin vacios ni repetidos por mayusculas o espacios), en orden alfabetico. */
+function valoresUnicos(valores: (string | null)[]): string[] {
+  const porClave = new Map<string, string>()
+  for (const valor of valores) {
+    const limpio = valor?.trim().replace(/\s+/g, " ")
+    if (limpio && !porClave.has(limpio.toLowerCase())) porClave.set(limpio.toLowerCase(), limpio)
+  }
+  return [...porClave.values()].sort((a, b) => a.localeCompare(b, "es"))
 }
